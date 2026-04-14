@@ -1,6 +1,7 @@
-import { readFile, writeFile, mkdir } from 'fs/promises'
-import { join } from 'path'
-import { homedir } from 'os'
+import { readFile, writeFile, mkdir } from 'node:fs/promises'
+import { join } from 'node:path'
+import { homedir } from 'node:os'
+import { fileURLToPath } from 'node:url'
 
 export type ModelCosts = {
   inputCostPerToken: number
@@ -66,6 +67,23 @@ function parseLiteLLMEntry(entry: LiteLLMEntry): ModelCosts | null {
   }
 }
 
+async function loadLocalPricing(): Promise<Map<string, ModelCosts> | null> {
+  try {
+    const localPath = fileURLToPath(new URL('../litellm-pricing.json', import.meta.url))
+    const raw = await readFile(localPath, 'utf-8')
+    const data = JSON.parse(raw) as Record<string, LiteLLMEntry>
+    const pricing = new Map<string, ModelCosts>()
+    for (const [name, entry] of Object.entries(data)) {
+      if (name.includes('/') || name.includes('.')) continue
+      const costs = parseLiteLLMEntry(entry)
+      if (costs) pricing.set(name, costs)
+    }
+    return pricing.size > 0 ? pricing : null
+  } catch {
+    return null
+  }
+}
+
 async function fetchAndCachePricing(): Promise<Map<string, ModelCosts>> {
   const response = await fetch(LITELLM_URL)
   if (!response.ok) throw new Error(`HTTP ${response.status}`)
@@ -99,6 +117,12 @@ async function loadCachedPricing(): Promise<Map<string, ModelCosts> | null> {
 }
 
 export async function loadPricing(): Promise<void> {
+  const local = await loadLocalPricing()
+  if (local) {
+    pricingCache = local
+    return
+  }
+
   const cached = await loadCachedPricing()
   if (cached) {
     pricingCache = cached

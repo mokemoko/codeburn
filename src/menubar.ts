@@ -1,8 +1,8 @@
-import { execSync } from 'child_process'
-import { existsSync } from 'fs'
-import { chmod, mkdir, unlink, writeFile } from 'fs/promises'
-import { homedir, platform } from 'os'
-import { join } from 'path'
+import { execSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { chmod, mkdir, unlink, writeFile } from 'node:fs/promises'
+import { homedir, platform } from 'node:os'
+import { join } from 'node:path'
 import { formatCost, formatTokens } from './format.js'
 import { getCurrency } from './currency.js'
 

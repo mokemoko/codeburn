@@ -1,0 +1,18 @@
+{
+  "nodeModulesDir": "auto",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "react"
+  },
+  "imports": {
+    "commander": "npm:commander@^13.1.0",
+    "chalk": "npm:chalk@^5.4.1",
+    "ink": "npm:ink@^7.0.0",
+    "react": "npm:react@^19.2.5",
+    "react/": "npm:react@^19.2.5/"
+  },
+  "tasks": {
+    "run": "deno run --allow-read --allow-env --allow-sys=homedir --sloppy-imports src/cli.ts",
+    "compile": "deno compile --allow-read --allow-env --allow-sys=homedir --sloppy-imports --include litellm-pricing.json --output codeburn src/cli.ts"
+  }
+}
